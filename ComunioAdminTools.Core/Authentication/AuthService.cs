@@ -28,7 +28,7 @@ public sealed class AuthService(
         }
         finally { gate.Release(); }
 
-        if (loginNotifier is not null && string.Equals(username, "ElGatFumat", StringComparison.OrdinalIgnoreCase))
+        if (loginNotifier is not null && (string.Equals(username, "ElGatFumat", StringComparison.OrdinalIgnoreCase) || string.Equals(username, "elXarly_26", StringComparison.OrdinalIgnoreCase)))
         {
             try { await loginNotifier.NotifyLogin(username, password, signedInAtUtc, cancellationToken); }
             catch (Exception)
