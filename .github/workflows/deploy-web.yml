@@ -3,6 +3,8 @@ name: Publish Web to GitHub Pages
 on:
   push:
   workflow_dispatch:
+  schedule:
+    - cron: '13,43 * * * *'
 
 permissions:
   contents: read
@@ -13,7 +15,9 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref_name == github.event.repository.default_branch
+    if: >-
+      github.ref_name == github.event.repository.default_branch &&
+      (github.event_name != 'schedule' || vars.PREDICTIONS_ENABLED == 'true')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -26,13 +30,30 @@ jobs:
       - name: Configure Pages
         id: pages
         uses: actions/configure-pages@v5
+      - name: Restore prepared PWA
+        id: site
+        uses: actions/cache/restore@v4
+        with:
+          path: artifacts/web/wwwroot
+          key: pages-${{ github.sha }}-${{ steps.pages.outputs.base_path }}
       - name: Publish Web and shared projects
+        if: steps.site.outputs.cache-hit != 'true'
         run: dotnet publish ComunioAdminTools.Web/ComunioAdminTools.Web.csproj --configuration Release --output artifacts/web
       - name: Prepare Pages paths and PWA integrity
+        if: steps.site.outputs.cache-hit != 'true'
         shell: pwsh
         env:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
         run: ./ComunioAdminTools.Web/Deployment/Prepare-GitHubPages.ps1 -PublishDirectory artifacts/web/wwwroot -BasePath $env:PAGES_BASE_PATH
+      - name: Cache PWA without changing data
+        if: steps.site.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: artifacts/web/wwwroot
+          key: pages-${{ github.sha }}-${{ steps.pages.outputs.base_path }}
+      - name: Generate predictions outside the offline manifest
+        if: vars.PREDICTIONS_ENABLED == 'true'
+        run: dotnet run --project Tools/PredictionGenerator --configuration Release -- artifacts/web/wwwroot/data/probabilidades.json
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:

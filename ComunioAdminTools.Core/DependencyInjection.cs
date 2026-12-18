@@ -9,9 +9,21 @@ namespace ComunioAdminTools.Core;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddComunioCore(this IServiceCollection services)
+    public static IServiceCollection AddComunioCore(this IServiceCollection services, Uri? predictionSource = null, TimeSpan? predictionLifetime = null)
     {
         services.AddLogging();
+        services.AddHttpClient("FutbolFantasy", client =>
+        {
+            client.BaseAddress = predictionSource ?? new Uri("https://elxarlydev.github.io/ComunioAdminTools/data/probabilidades.json");
+            client.Timeout = TimeSpan.FromSeconds(6);
+            client.MaxResponseContentBufferSize = 512 * 1024;
+        });
+
+        services.AddSingleton<IStartingPredictions>(provider => new StartingPredictions(
+            provider.GetRequiredService<IHttpClientFactory>(),
+            provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<StartingPredictions>>(),
+            predictionLifetime ?? TimeSpan.FromMinutes(20)));
+
         services.AddTelegramNotifications();
         services.TryAddSingleton<AppLocalization>();
         services.AddSingleton<IComunioTokenClient, ComunioTokenClient>();

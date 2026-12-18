@@ -1,3 +1,8 @@
+.probability { font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.probability.high { color: #167139; }
+.probability.medium { color: #946200; }
+.probability.low { color: #ba2436; }
+.probability.unknown { color: #626c67; }
 .player-card { flex: 1; min-width: 0; }
 .player-club { color: #526159; }
 .player-status { display: flex; align-items: center; gap: 6px; margin: 4px 0; }

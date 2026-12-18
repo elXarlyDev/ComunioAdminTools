@@ -22,6 +22,7 @@ public enum TextKey
     Squad,
     SquadStatus,
     Starters,
+    PredictionDay,
     Formation,
     Goalkeeper,
     Defender,

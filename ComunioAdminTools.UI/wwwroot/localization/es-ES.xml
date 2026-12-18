@@ -134,4 +134,5 @@
   <data name="NoStartedMatchday" xml:space="preserve"><value>No hay ninguna jornada iniciada para calcular las plantillas.</value></data>
   <data name="SquadExcessMatchday" xml:space="preserve"><value>Exceso de plantilla (Jornada {0})</value></data>
   <data name="Season" xml:space="preserve"><value>Temporada</value></data>
+  <data name="PredictionDay" xml:space="preserve"><value>Titularidad estimada para la jornada {0} · — sin datos</value></data>
 </root>

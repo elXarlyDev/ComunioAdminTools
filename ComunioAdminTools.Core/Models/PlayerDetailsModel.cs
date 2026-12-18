@@ -6,6 +6,8 @@ public sealed class PlayerDetailsModel
 {
     public string Id { get; set; } = "";
     public string Name { get; set; } = "";
+    public string? BlogTag { get; set; }
+    public long? Price { get; set; }
     public ClubModel? Club { get; set; }
 
     [JsonProperty("type")]

@@ -55,11 +55,11 @@ para una prueba funcional inicial utiliza las consultas.
 ## Publicar Web en GitHub Pages
 
 El flujo `.github/workflows/deploy-web.yml`, ubicado en la raíz del repositorio,
-publica únicamente `ComunioAdminTools.Web` y sus referencias a Core y UI. No
-compila la solución completa ni requiere instalar las cargas de trabajo MAUI.
+publica `ComunioAdminTools.Web` con sus referencias a Core y UI y, si está
+habilitado, el JSON de titularidad. No requiere instalar las cargas de trabajo MAUI.
 
 1. Sube al repositorio la raíz de esta solución, incluidas las cuatro carpetas de
-   proyectos y `.github/workflows/deploy-web.yml`.
+   proyectos, `Tools/PredictionGenerator` y `.github/workflows/deploy-web.yml`.
 2. En GitHub abre **Settings → Pages → Build and deployment → Source** y
    selecciona **GitHub Actions**.
 3. Haz push a la rama predeterminada del repositorio. También puedes ejecutar
@@ -92,6 +92,37 @@ la instalación de la PWA. Las llamadas a Comunio se ejecutan desde el navegador
 y dependen de que su API permita CORS para el origen publicado; Pages no
 proporciona un proxy backend. La sesión continúa aislada por cliente y los
 tokens permanecen en memoria.
+
+### Probabilidades de titularidad
+
+Al abrir Alineación, Web y Mobile leen automáticamente el mismo JSON de GitHub Pages. Las tarjetas
+de titulares y suplentes muestran la estimación junto a la posición. El verde
+indica 70–100 %, el ocre 31–69 %, el rojo 0–30 % y el guion indica falta de datos.
+La jornada es la indicada por FútbolFantasy. La consulta no modifica el once.
+
+Core descarga `https://elxarlydev.github.io/ComunioAdminTools/data/probabilidades.json`
+sin credenciales y cruza los jugadores localmente por blogTag, equipo y precio.
+Conserva la instantánea 20 minutos, descarta datos de más de dos horas y espera
+un minuto tras un fallo antes de reintentar en otra apertura. Sin datos válidos
+se puede seguir editando y guardando la alineación.
+
+Tras confirmar el permiso de FútbolFantasy para extraer y redistribuir los datos,
+define la variable de repositorio `PREDICTIONS_ENABLED=true` en GitHub Actions y
+ejecuta «Publish Web to GitHub Pages» en la rama predeterminada. El flujo se
+programa a los minutos 13 y 43 de cada hora UTC. GitHub puede retrasar la ejecución.
+Pages sustituye el sitio completo. El flujo reutiliza la PWA preparada para el
+mismo commit y añade el JSON fuera del manifiesto sin conexión. Si el generador
+falla, se mantiene el despliegue anterior. Con la variable desactivada, los
+despliegues de Web omiten el JSON y las ejecuciones programadas se saltan.
+
+Solo `Tools/PredictionGenerator` analiza el [mercado de Comunio](https://www.futbolfantasy.com/analytics/comunio/mercado).
+Rechaza jornadas mezcladas o menos de 400 porcentajes válidos para detectar
+descargas parciales. Para probarlo sin red con una captura HTML, ejecuta
+`dotnet run --project Tools/PredictionGenerator -- artifacts/probabilidades.json mercado.html`.
+
+Para comprobar una captura local con los seis casos del análisis, ejecuta
+`dotnet run --project Tests/SquadChecks -- mercado.html`. Sin argumentos se usan
+solo datos simulados.
 
 Al añadir la PWA a la pantalla de inicio, su nombre es `Comunio Admin Tools`.
 Los iconos Web de 192 y 512 píxeles y `apple-touch-icon.png` de 180 píxeles
