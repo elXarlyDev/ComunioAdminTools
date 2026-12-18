@@ -55,7 +55,26 @@ jobs:
         id: predictions
         if: vars.PREDICTIONS_ENABLED == 'true'
         continue-on-error: true
-        run: dotnet run --project Tools/PredictionGenerator --configuration Release -- artifacts/web/wwwroot/data/probabilidades.json
+        shell: bash
+        run: |
+          dotnet run --project Tools/PredictionGenerator --configuration Release -- artifacts/web/wwwroot/data/probabilidades.json 2>&1 | tee "$RUNNER_TEMP/predictions.log"
+      - name: Diagnose HTTP 502 with curl
+        if: steps.predictions.outcome == 'failure'
+        continue-on-error: true
+        shell: bash
+        run: |
+          if ! grep -Eq '^HTTP/[^ ]+ 502 ' "$RUNNER_TEMP/predictions.log"; then
+            echo 'No HTTP 502 detected. Skipping curl.'
+            exit 0
+          fi
+          echo 'DNS www.futbolfantasy.com'
+          getent ahosts www.futbolfantasy.com | awk '$2 == "STREAM" {print $1}' || true
+          curl --version
+          curl --silent --show-error --location --max-redirs 5 --proto '=https' \
+            --connect-timeout 10 --max-time 30 --max-filesize 10485760 \
+            --output /dev/null \
+            --write-out 'HTTP/%{http_version} %{http_code} remote=%{remote_ip} redirects=%{num_redirects} bytes=%{size_download} type=%{content_type}\nDNS=%{time_namelookup}s TCP=%{time_connect}s TLS=%{time_appconnect}s first_byte=%{time_starttransfer}s total=%{time_total}s\nServer=%header{server} Via=%header{via} X-Cache=%header{x-cache} CF-Ray=%header{cf-ray} X-Request-Id=%header{x-request-id} Retry-After=%header{retry-after}\n' \
+            https://www.futbolfantasy.com/analytics/comunio/mercado
       - name: Recover last published predictions
         if: steps.predictions.outcome == 'failure'
         continue-on-error: true
