@@ -111,8 +111,13 @@ define la variable de repositorio `PREDICTIONS_ENABLED=true` en GitHub Actions y
 ejecuta «Publish Web to GitHub Pages» en la rama predeterminada. El flujo se
 programa a los minutos 13 y 43 de cada hora UTC. GitHub puede retrasar la ejecución.
 Pages sustituye el sitio completo. El flujo reutiliza la PWA preparada para el
-mismo commit y añade el JSON fuera del manifiesto sin conexión. Si el generador
-falla, se mantiene el despliegue anterior. Con la variable desactivada, los
+mismo commit y añade el JSON fuera del manifiesto sin conexión. Ante errores de
+red, HTTP 408, 429 o 5xx, el generador hace hasta tres intentos con pausas de
+5 y 10 segundos. Respeta `Retry-After` y pospone la consulta si supera un minuto.
+El paso de generación registra el estado HTTP, duración, cabeceras de diagnóstico
+y un extracto limitado del error. Si falla, el flujo intenta recuperar el JSON
+publicado en Pages sin cambiar su fecha. Si tampoco está disponible o es inválido,
+se despliega la PWA sin predicciones. Con la variable desactivada, los
 despliegues de Web omiten el JSON y las ejecuciones programadas se saltan.
 
 Solo `Tools/PredictionGenerator` analiza el [mercado de Comunio](https://www.futbolfantasy.com/analytics/comunio/mercado).

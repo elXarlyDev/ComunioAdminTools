@@ -52,8 +52,17 @@ jobs:
           path: artifacts/web/wwwroot
           key: pages-${{ github.sha }}-${{ steps.pages.outputs.base_path }}
       - name: Generate predictions outside the offline manifest
+        id: predictions
         if: vars.PREDICTIONS_ENABLED == 'true'
+        continue-on-error: true
         run: dotnet run --project Tools/PredictionGenerator --configuration Release -- artifacts/web/wwwroot/data/probabilidades.json
+      - name: Recover last published predictions
+        if: steps.predictions.outcome == 'failure'
+        continue-on-error: true
+        shell: pwsh
+        env:
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
+        run: ./Tools/PredictionGenerator/Restore-Predictions.ps1 -PagesUrl $env:PAGES_URL -OutputFile artifacts/web/wwwroot/data/probabilidades.json
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
