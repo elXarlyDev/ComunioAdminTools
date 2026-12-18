@@ -32,7 +32,7 @@ public static class MarketParser
             {
                 if (matchday.HasValue && matchday != day)
                 {
-                    throw new InvalidDataException("Mixed matchdays");
+                    throw new InvalidDataException($"Jornadas mezcladas: {matchday} y {day}.");
                 }
 
                 matchday = day;
@@ -50,9 +50,11 @@ public static class MarketParser
             rows.Add(new(id, name, club, price, probability));
         }
 
-        if (matchday is null || rows.Count(row => row.Probability.HasValue) < minimumPlayers)
+        var valid = rows.Count(row => row.Probability.HasValue);
+
+        if (matchday is null || valid < minimumPlayers)
         {
-            throw new InvalidDataException("Missing predictions");
+            throw new InvalidDataException($"Jornada {matchday?.ToString() ?? "desconocida"}, {rows.Count} filas, {valid} porcentajes válidos, mínimo {minimumPlayers}.");
         }
 
         return JsonSerializer.Serialize(new { matchday, updatedAt = DateTimeOffset.UtcNow, players = rows }, JsonSerializerOptions.Web);

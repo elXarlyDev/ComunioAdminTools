@@ -11,6 +11,8 @@ internal static class PredictionChecks
 {
     public static async Task Run(string? capture)
     {
+        await CheckDownload();
+
         (string Tag, string Name, int Id, int Probability)[] examples =
         [
             ("arnau-ortiz", "arnau ortiz", 11579, 50),
@@ -91,6 +93,35 @@ internal static class PredictionChecks
         }
     }
 
+    private static async Task CheckDownload()
+    {
+        var handler = new GatewayHandler();
+        using var client = new HttpClient(handler);
+        using var log = new StringWriter();
+        var delays = new List<double>();
+
+        var download = new MarketDownload(client, log, delay =>
+        {
+            delays.Add(delay.TotalSeconds);
+            return Task.CompletedTask;
+        });
+
+        var result = await download.Fetch();
+        var details = log.ToString();
+
+        if (result != "ok" || handler.Calls != 3 || !delays.SequenceEqual([5d, 10d])
+            || !details.Contains("502 Bad Gateway") || !details.Contains("X-Request-Id: test-id")
+            || !details.Contains("Upstream error") || details.Contains("private-value"))
+        {
+            throw new Exception("Unexpected retry or unsafe HTTP diagnostics");
+        }
+
+        if (await download.Fetch() != null || handler.Calls != 4)
+        {
+            throw new Exception("A forbidden request must not be retried");
+        }
+    }
+
     private static PlayerDetailsModel Player(string id, string? tag, string club = "Other", long price = 999)
         => new() { Id = id, BlogTag = tag, Name = tag?.Split('-').Last() ?? "", Club = new() { Name = club }, Price = price };
 
@@ -118,6 +149,27 @@ internal static class PredictionChecks
         }
 
         return reports[0];
+    }
+
+    private sealed class GatewayHandler : HttpMessageHandler
+    {
+        public int Calls { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var status = ++Calls switch
+            {
+                1 or 2 => HttpStatusCode.BadGateway,
+                3 => HttpStatusCode.OK,
+                _ => HttpStatusCode.Forbidden
+            };
+
+            var body = status == HttpStatusCode.OK ? "ok" : "<title>Upstream error</title><p>token=private-value</p>";
+            var response = new HttpResponseMessage(status) { Content = new StringContent(body) };
+            response.Headers.Add("X-Request-Id", "test-id");
+            response.Headers.Add("Set-Cookie", "id=private-value");
+            return Task.FromResult(response);
+        }
     }
 
     private sealed class MarketHandler(string html) : HttpMessageHandler
