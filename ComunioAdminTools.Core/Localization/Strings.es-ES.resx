@@ -31,7 +31,18 @@
   <data name="Striker" xml:space="preserve"><value>Delantero</value></data>
   <data name="Substitutes" xml:space="preserve"><value>Suplentes</value></data>
   <data name="EmptyLineupSlot" xml:space="preserve"><value>Hueco {0}</value></data>
-  <data name="LineupDragInstructions" xml:space="preserve"><value>Arrastra los jugadores entre Titulares y Suplentes para formar tu alineación. A continuación se explican los diferentes estados de los jugadores:</value></data>
+  <data name="LineupDragInstructions" xml:space="preserve"><value>Arrastra los jugadores entre Titulares y Suplentes para formar tu alineación.</value></data>
+  <data name="LineupPositions" xml:space="preserve"><value>El color de fondo indica la posición</value></data>
+  <data name="LineupMatch" xml:space="preserve"><value>Próximo partido</value></data>
+  <data name="LineupOpponent" xml:space="preserve"><value>El escudo junto al nombre es el del club del jugador. El de abajo es el del próximo rival.</value></data>
+  <data name="LineupHome" xml:space="preserve"><value>Juega en casa como local.</value></data>
+  <data name="LineupAway" xml:space="preserve"><value>Juega fuera como visitante.</value></data>
+  <data name="LineupProbability" xml:space="preserve"><value>Probabilidad de ser titular</value></data>
+  <data name="LineupEstimate" xml:space="preserve"><value>FútbolFantasy estima la probabilidad de que el jugador salga en el once inicial. Un guion (—) indica que no hay datos.</value></data>
+  <data name="LineupLow" xml:space="preserve"><value>Baja</value></data>
+  <data name="LineupMedium" xml:space="preserve"><value>Media</value></data>
+  <data name="LineupHigh" xml:space="preserve"><value>Alta</value></data>
+  <data name="LineupStatuses" xml:space="preserve"><value>Estado del jugador</value></data>
   <data name="LineupHelp" xml:space="preserve"><value>Información de la alineación</value></data>
   <data name="Save" xml:space="preserve"><value>Guardar</value></data>
   <data name="Ok" xml:space="preserve"><value>OK</value></data>
@@ -135,4 +146,6 @@
   <data name="SquadExcessMatchday" xml:space="preserve"><value>Exceso de plantilla (Jornada {0})</value></data>
   <data name="Season" xml:space="preserve"><value>Temporada</value></data>
   <data name="PredictionDay" xml:space="preserve"><value>Titularidad estimada para la jornada {0} · — sin datos</value></data>
+  <data name="PlayingHome" xml:space="preserve"><value>Local</value></data>
+  <data name="PlayingAway" xml:space="preserve"><value>Visitante</value></data>
 </root>
