@@ -220,11 +220,13 @@ Exceso plantilla y Alineación. Cada botón sustituye los resultados o errores d
 otro; nunca se muestran ambas vistas a la vez. Exceso plantilla conserva su consulta,
 la jornada, el resaltado por número de jugadores y Ocultar dentro de esta pestaña.
 Alineación es un botón verde Comunio y sin icono. Consulta la plantilla
-del usuario con sesión y obtiene el detalle de cada jugador para mostrar su
-nombre, club, posición (`type`), estado (`status`) e información (`statusInfo`) en
-tarjetas como las del historial de fichajes, sin columnas. Las posiciones se
-deserializan al enumerado `PlayerPosition` y se muestran en blanco: PT sobre ocre,
-DF sobre verde, MC sobre azul y DL sobre rojo. Los estados usan el enumerado
+del usuario con sesión y reutiliza el detalle de Comunio para titulares y suplentes.
+La foto ocupa a la izquierda la altura de las dos filas. A la derecha aparecen
+el nombre y el escudo del club, y debajo el escudo rival, una casa o un avión,
+la probabilidad de FútbolFantasy y el icono de estado. Solo se añade una línea
+inferior si hay información de estado que mostrar.
+El fondo al 30 % de opacidad indica la posición (`PlayerPosition`), con ocre para porteros,
+verde para defensas, azul para medios y rojo para delanteros. Los estados usan el enumerado
 `PlayerStatus`: ACTIVE se muestra como un check verde; INJURED como una cruz
 sanitaria roja; REHABILITATION con la misma cruz naranja clara; WEAKENED con una
 interrogación naranja clara; los BANNED y SUSPENDED con una tarjeta roja; AWAY y
@@ -242,7 +244,7 @@ que vuelve a suplentes; se mantienen los demás jugadores en sus huecos.
 Los huecos vacíos muestran un «+» y un fondo tenue del color de su posición,
 con el nombre de la posición en su etiqueta accesible y al pasar el cursor.
 Junto al título Alineación, un icono azul de información sin fondo abre un modal
-con la explicación de cómo formar la alineación y la leyenda de estados.
+con instrucciones y leyendas de posiciones, escudos, localía, probabilidades y estados.
 Se cierra con Cerrar o Escape y devuelve el foco al botón de información.
 Suplentes aparece a la derecha y excluye por identificador a los
 titulares; se ordena por posición (PT, DF, MC, DL) y después por nombre

@@ -12,6 +12,7 @@ const offlineAssetsInclude = [ /\.dll$/, /\.pdb$/, /\.wasm/, /\.html/, /\.js$/, 
 const offlineAssetsExclude = [ /^service-worker\.js$/ ];
 
 const baseUrl = new URL(self.registration.scope);
+const predictionsUrl = new URL('data/probabilidades.json', baseUrl);
 const manifestUrlList = self.assetsManifest.assets.map(asset => new URL(asset.url, baseUrl).href);
 
 async function onInstall(event) {
@@ -36,6 +37,12 @@ async function onActivate(event) {
 }
 
 async function onFetch(event) {
+    // The predictions are published separately from the offline assets.
+    const url = new URL(event.request.url);
+    if (url.origin === predictionsUrl.origin && url.pathname === predictionsUrl.pathname) {
+        return fetch(event.request);
+    }
+
     let cachedResponse = null;
     if (event.request.method === 'GET') {
         // For all navigation requests, try to serve index.html from cache,

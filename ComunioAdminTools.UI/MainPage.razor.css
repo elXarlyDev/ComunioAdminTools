@@ -93,11 +93,29 @@
 .money-panel .action-button, .query-panel .action-button, .squad-panel .action-button { min-height: 44px; font-size: 12px; }
 .money-results, .query-results, .squad-results, .squad-status-results { min-width: 0; overflow-wrap: anywhere; }
 .money-results h2, .query-results h2, .squad-results h2, .squad-status-results h2 { margin: 0 0 16px; color: #0b4d2c; font-size: 18px; }
+.squad-status-results {
+    --lineup-keeper: rgb(148 107 27 / 30%);
+    --lineup-defender: rgb(35 122 59 / 30%);
+    --lineup-midfielder: rgb(36 89 166 / 30%);
+    --lineup-striker: rgb(193 51 51 / 30%);
+    --probability-high: #105b2d;
+    --probability-medium: #704900;
+    --probability-low: #9f1527;
+}
 .squad-lineup { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
 .squad-lineup section { min-width: 0; }
 .squad-lineup h3 { margin: 0 0 12px; color: #0b4d2c; font-size: 16px; }
 .lineup-player { display: flex; align-items: center; gap: 8px; min-height: 78px; box-sizing: border-box; }
-.lineup-player ::deep .player-card { flex: 1; min-width: 0; }
+.lineup-player ::deep .player-card { flex: 1; min-width: 0; container-type: inline-size; }
+.lineup-player[data-player-position="Keeper"] { background-color: var(--lineup-keeper); }
+.lineup-player[data-player-position="Defender"] { background-color: var(--lineup-defender); }
+.lineup-player[data-player-position="Midfielder"] { background-color: var(--lineup-midfielder); }
+.lineup-player[data-player-position="Striker"] { background-color: var(--lineup-striker); }
+@media (max-width: 540px) {
+    .squad-panel { padding-inline: 12px; }
+    .squad-lineup { gap: 8px; }
+    .lineup-player { padding: 6px; }
+}
 .empty-slot { flex: 1; color: #526159; text-align: center; font-size: 22px; }
 .empty-keeper { background: #946b1b26; border-color: #946b1b66; }
 .empty-defender { background: #237a3b26; border-color: #237a3b66; }
@@ -169,6 +187,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid #0b4d2c; outline-
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (max-width: 380px) {
     .action-panel { padding-right: 20px; padding-left: 20px; }
+    .squad-panel { padding-inline: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
     .action-button { transition: none; }

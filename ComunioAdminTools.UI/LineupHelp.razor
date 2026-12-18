@@ -12,6 +12,27 @@
 <dialog class="lineup-help" @ref="dialog" aria-labelledby="lineup-help-title" aria-describedby="lineup-help-description">
     <h2 id="lineup-help-title">@Text[TextKey.LineupHelp]</h2>
     <p id="lineup-help-description">@Text[TextKey.LineupDragInstructions]</p>
+    <h3>@Text[TextKey.LineupPositions]</h3>
+    <ul class="position-legend">
+        <li><span class="swatch keeper" aria-hidden="true"></span>@Text[TextKey.Goalkeeper]</li>
+        <li><span class="swatch defender" aria-hidden="true"></span>@Text[TextKey.Defender]</li>
+        <li><span class="swatch midfielder" aria-hidden="true"></span>@Text[TextKey.Midfielder]</li>
+        <li><span class="swatch striker" aria-hidden="true"></span>@Text[TextKey.Striker]</li>
+    </ul>
+    <h3>@Text[TextKey.LineupMatch]</h3>
+    <ul>
+        <li><i class="fa-solid fa-shield" aria-hidden="true"></i>@Text[TextKey.LineupOpponent]</li>
+        <li><i class="fa-solid fa-house" aria-hidden="true"></i>@Text[TextKey.LineupHome]</li>
+        <li><i class="fa-solid fa-plane" aria-hidden="true"></i>@Text[TextKey.LineupAway]</li>
+    </ul>
+    <h3>@Text[TextKey.LineupProbability]</h3>
+    <p>@Text[TextKey.LineupEstimate]</p>
+    <ul class="probability-legend">
+        <li><strong class="low">0–30 %</strong>@Text[TextKey.LineupLow]</li>
+        <li><strong class="medium">31–69 %</strong>@Text[TextKey.LineupMedium]</li>
+        <li><strong class="high">70–100 %</strong>@Text[TextKey.LineupHigh]</li>
+    </ul>
+    <h3>@Text[TextKey.LineupStatuses]</h3>
     <ul class="status-legend">
         <li><PlayerStatusIcon Status="PlayerStatus.Active" /><span>@Text[TextKey.StatusActive]</span></li>
         <li><PlayerStatusIcon Status="PlayerStatus.Injured" /><span>@Text[TextKey.StatusInjured]</span></li>

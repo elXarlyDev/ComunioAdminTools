@@ -3,16 +3,33 @@
 @inherits LocalizedComponentBase
 
 <div class="player-card">
-    <div><strong>@Player.Name</strong> <span class="player-club">(@(Player.Club?.Name ?? "—"))</span></div>
-    <div class="player-status">
-        <span class="position-badge @PositionBadge.CssClass">@PositionBadge.Label</span>
-        <strong class="probability @ProbabilityClass" title="@(Predictions is null ? null : Text.Format(TextKey.PredictionDay, Predictions.Matchday))">@(Probability is int value ? $"{value}%" : "—")</strong>
-        <PlayerStatusIcon Status="Player.Status" />
+    <span class="portrait" aria-hidden="true">
+        <LineupImage Source="@Player.Links?.Photo?.Href" Label="" Fallback="fa-user" />
+    </span>
+    <div class="player-heading">
+        <strong>@Player.Name</strong>
+        <span class="crest">
+            <LineupImage Source="@Player.Club?.Links?.Logo?.Href" Label="@Player.Club?.Name" />
+        </span>
     </div>
-    @if (Player.Status != PlayerStatus.Active
-        && !string.IsNullOrWhiteSpace(Player.StatusInfo))
+    <div class="player-match">
+        @if (Player.Opponent is { } opponent)
+        {
+            <span class="crest">
+                <LineupImage Source="@opponent.Links?.Logo?.Href" Label="@opponent.Name" />
+            </span>
+        }
+        @if (Player.IsHome is bool home)
+        {
+            var venue = Text[home ? TextKey.PlayingHome : TextKey.PlayingAway];
+            <i class="fa-solid @(home ? "fa-house" : "fa-plane")" role="img" aria-label="@venue" title="@venue"></i>
+        }
+        <strong class="probability @ProbabilityClass" title="@(Predictions is null ? null : Text.Format(TextKey.PredictionDay, Predictions.Matchday))">@(Probability is int value ? $"{value}%" : "—")</strong>
+        <span class="status-icon"><PlayerStatusIcon Status="Player.Status" /></span>
+    </div>
+    @if (Player.Status != PlayerStatus.Active && !string.IsNullOrWhiteSpace(Player.StatusInfo))
     {
-        <div>(@Player.StatusInfo)</div>
+        <div class="player-status">(@Player.StatusInfo)</div>
     }
 </div>
 
@@ -28,14 +45,5 @@
         >= 31 => "medium",
         >= 0 => "low",
         _ => "unknown"
-    };
-
-    private (string Label, string CssClass) PositionBadge => Player.Position switch
-    {
-        PlayerPosition.Keeper => ("PT", "position-keeper"),
-        PlayerPosition.Defender => ("DF", "position-defender"),
-        PlayerPosition.Midfielder => ("MC", "position-midfielder"),
-        PlayerPosition.Striker => ("DL", "position-striker"),
-        _ => ("—", "position-unknown")
     };
 }

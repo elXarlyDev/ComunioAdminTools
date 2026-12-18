@@ -1,0 +1,17 @@
+@if (!string.IsNullOrEmpty(Source) && Source != failedSource)
+{
+    <img src="@Source" alt="@Label" title="@Label" loading="lazy" decoding="async"
+         draggable="false" referrerpolicy="no-referrer" @onerror="() => failedSource = Source" />
+}
+else
+{
+    <i class="fa-solid @Fallback" role="img" aria-label="@Label" title="@Label"></i>
+}
+
+@code {
+    private string? failedSource;
+
+    [Parameter] public string? Source { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string Fallback { get; set; } = "fa-shield";
+}

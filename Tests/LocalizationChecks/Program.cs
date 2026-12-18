@@ -358,7 +358,7 @@ await using (var renderer = new HtmlRenderer(services, services.GetRequiredServi
     html = await Click("ShowSquadStatus");
 
     Check(html.Contains("class=\"squad-status-grid starters-list\"") && html.Contains("Gerard Moreno")
-        && html.Contains("Villarreal") && html.Contains("DL") && html.Contains("aria-label=\"INJURED\"")
+        && html.Contains("Villarreal") && !html.Contains("(Villarreal)") && html.Contains("aria-label=\"INJURED\"")
         && html.Contains("fa-kit-medical status-injured")
         && html.Contains("(Lesión muscular)"), "Squad status renders player, club, position, status and information as cards.");
 
@@ -372,16 +372,27 @@ await using (var renderer = new HtmlRenderer(services, services.GetRequiredServi
     Check(startersHtml.Contains(">85%</strong>") && !html.Contains("type=\"file\""),
         "Opening the lineup automatically displays the starter prediction.");
 
+    Check(startersHtml.Contains("src=\"https://api.comunio.es/players/1927/photo\"")
+        && startersHtml.Contains("src=\"https://api.comunio.es/clubs/19/logo\"")
+        && startersHtml.Contains("src=\"https://api.comunio.es/clubs/4/logo\"")
+        && startersHtml.Contains("alt=\"Betis\"") && startersHtml.Contains("fa-house")
+        && startersHtml.IndexOf("fa-house", StringComparison.Ordinal) < startersHtml.IndexOf(">85%", StringComparison.Ordinal),
+        "Starter images and the first home fixture come from the Comunio detail.");
+
+    Check(substitutesHtml.Contains("fa-plane") && substitutesHtml.Contains("alt=\"Athletic\"")
+        && !substitutesHtml.Contains("fa-house"), "An away substitute has an opponent and plane without predictions.");
+
     Check(statusGrid.Length > 0 && !statusGrid.Contains("<table") && !statusGrid.Contains("<th"),
         "Squad status uses cards without table columns.");
 
-    foreach (var (positionClass, label) in new[]
-        {
-            ("keeper", "PT"), ("defender", "DF"), ("midfielder", "MC"), ("striker", "DL")
-        })
-        Check(System.Text.RegularExpressions.Regex.IsMatch(statusGrid,
-            "class=\"position-badge position-" + positionClass + "\"[^>]*>" + label + "</span>"),
-            "Every player position displays its abbreviation and color class.");
+    Check(!statusGrid.Contains("position-badge") && !statusGrid.Contains("player-club"),
+        "The card omits position badges and visible club names.");
+
+    foreach (var position in Enum.GetValues<PlayerPosition>())
+    {
+        Check(statusGrid.Contains($"data-player-position=\"{position}\""),
+            "The whole lineup item exposes the position used for its background.");
+    }
 
     Check(html.Contains("fa-check status-active") && html.Contains("aria-label=\"ACTIVE\"")
         && !html.Contains("ACTIVE_INFO_MUST_STAY_HIDDEN")
@@ -532,6 +543,7 @@ await using (var renderer = new HtmlRenderer(services, services.GetRequiredServi
     html = await Click("SaveLineup");
 
     Check(api.LineupRequests.SequenceEqual(new[] { "PUT", "GET" }) && html.Contains(text[TextKey.LineupSaved])
+        && ListHtml(html, "starters-list").Contains("https://api.comunio.es/players/1927/photo")
         && ListHtml(html, "starters-list").Contains("Server confirmed player") && html.Contains("fa-floppy-disk")
         && System.Text.RegularExpressions.Regex.IsMatch(html, "<dialog[^>]*class=\"lineup-save-confirmation\"[\\s\\S]*?>OK</button>[\\s\\S]*?</dialog>"),
         "Save performs PUT then GET, displays the server lineup and confirms in a modal with OK only after reload.");
@@ -586,6 +598,18 @@ await using (var renderer = new HtmlRenderer(services, services.GetRequiredServi
 
         Check(helpDialog.Contains(text[TextKey.LineupDragInstructions]) && !withoutDialog.Contains(text[TextKey.LineupDragInstructions])
             && withoutDialog.Contains("fa-circle-info"), "Lineup instructions appear only in the information dialog.");
+
+        foreach (var key in new[] { TextKey.LineupPositions, TextKey.Goalkeeper, TextKey.Defender, TextKey.Midfielder,
+            TextKey.Striker, TextKey.LineupOpponent, TextKey.LineupHome, TextKey.LineupAway, TextKey.LineupEstimate,
+            TextKey.LineupLow, TextKey.LineupMedium, TextKey.LineupHigh, TextKey.LineupStatuses })
+        {
+            Check(helpDialog.Contains(text[key]), $"Missing localized lineup help: {key}");
+        }
+
+        Check(helpDialog.Contains("fa-shield") && helpDialog.Contains("fa-house") && helpDialog.Contains("fa-plane")
+            && helpDialog.Contains("0–30 %") && helpDialog.Contains("31–69 %") && helpDialog.Contains("70–100 %")
+            && System.Text.RegularExpressions.Regex.Matches(helpDialog, "class=\"swatch ").Count == 4,
+            "Lineup help includes the match icons, probability ranges and all four position colors.");
 
         foreach (var key in new[] { TextKey.StatusActive, TextKey.StatusInjured, TextKey.StatusRehabilitation, TextKey.StatusWeakened, TextKey.StatusBanned, TextKey.StatusAway })
             Check(helpDialog.Contains(text[key]), "The information dialog includes every translated status meaning.");
@@ -766,7 +790,8 @@ await using (var renderer = new HtmlRenderer(services, services.GetRequiredServi
         Check(html.Contains($"class=\"fa-solid {icon} {colorClass}\"") && html.Contains($"aria-label=\"{apiValue}\""),
             "Every specified status uses its requested icon, color class and accessible label.");
 
-        Check(html.Contains("Test status information") == (status != PlayerStatus.Active),
+        Check(html.Contains("Test status information") == (status != PlayerStatus.Active)
+            && html.Contains("class=\"player-status\"") == (status != PlayerStatus.Active),
             "Active alone suppresses statusInfo; other status icons preserve it.");
     }
 
@@ -786,8 +811,10 @@ await using (var renderer = new HtmlRenderer(services, services.GetRequiredServi
         var index = html.IndexOf($"probability {color}", StringComparison.Ordinal);
         var label = value.HasValue ? $"{value}%" : "—";
 
-        Check(index > html.IndexOf(">PT<", StringComparison.Ordinal) && index < html.IndexOf("fa-check", StringComparison.Ordinal)
-            && html.Contains($">{label}</strong>"), "Probability follows position and uses the expected color.");
+        Check(index > html.IndexOf("player-match", StringComparison.Ordinal) && index < html.IndexOf("fa-check", StringComparison.Ordinal)
+            && html.IndexOf("fa-check", StringComparison.Ordinal) < html.IndexOf("</div>", index, StringComparison.Ordinal)
+            && !html.Contains("class=\"player-status\"") && html.Contains($">{label}</strong>"),
+            "The status icon follows the colored probability in the same row without an empty status line.");
     }
 }
 
@@ -922,8 +949,17 @@ sealed class TestApi : HttpMessageHandler
         {
             var detail = path.Split('/')[^1] switch
             {
-                "1927" => """{"name":"Gerard Moreno","blogTag":"gerard-moreno","club":{"name":"Villarreal"},"type":"striker","status":"INJURED","statusInfo":"Lesión muscular"}""",
-                "striker-reserve" => """{"name":"Delantero suplente","type":"striker","status":"ACTIVE"}""",
+                "1927" => """
+                    {"name":"Gerard Moreno","blogTag":"gerard-moreno","type":"striker","status":"INJURED","statusInfo":"Lesión muscular",
+                     "_links":{"photo":{"href":"https://api.comunio.es/players/1927/photo"}},
+                     "club":{"id":19,"name":"Villarreal","_links":{"logo":{"href":"https://api.comunio.es/clubs/19/logo"}}},
+                     "nextMatches":[{"homeClub":{"id":19},"guestClub":{"id":4,"name":"Betis","_links":{"logo":{"href":"https://api.comunio.es/clubs/4/logo"}}}},
+                                    {"homeClub":{"id":1},"guestClub":{"id":19}}]}
+                    """,
+                "striker-reserve" => """
+                    {"name":"Delantero suplente","type":"striker","status":"ACTIVE","club":{"id":4,"name":"Betis"},
+                     "nextMatches":[{"homeClub":{"id":1,"name":"Athletic","_links":{"logo":{"href":"https://api.comunio.es/clubs/1/logo"}}},"guestClub":{"id":4}}]}
+                    """,
                 "keeper" => """{"name":"Portero","type":"keeper","status":"ACTIVE","statusInfo":"ACTIVE_INFO_MUST_STAY_HIDDEN"}""",
                 "defender" => """{"name":"Defensa","type":"defender","status":"SUSPENDED","statusInfo":"Acumulación de tarjetas"}""",
                 "midfielder" => """{"name":"Centrocampista","type":"midfielder","status":"WEAKENED","statusInfo":"Molestias"}""",

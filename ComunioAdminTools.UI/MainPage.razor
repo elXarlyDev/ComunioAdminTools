@@ -695,15 +695,35 @@
         {
             var players = await Squads.GetSquadStatus();
             var result = await Squads.GetLineup();
-            lineup = result.Starters.ToArray();
-            lineupFormation = result.Formation;
-            ChangeFormation();
+            ApplyLineup(result, players);
             squadStatus = players;
         }
         catch (Exception ex)
         {
             squadStatusError = ex;
         }
+    }
+
+    private void ApplyLineup(LineupResult result, IReadOnlyList<PlayerDetailsModel> players)
+    {
+        lineup = result.Starters.ToArray();
+
+        foreach (var starter in lineup.OfType<PlayerDetailsModel>())
+        {
+            var detail = players.FirstOrDefault(player => player.Id == starter.Id);
+
+            if (detail is null)
+            {
+                continue;
+            }
+
+            starter.Links = detail.Links ?? starter.Links;
+            starter.Club = detail.Club ?? starter.Club;
+            starter.NextMatches = detail.NextMatches ?? starter.NextMatches;
+        }
+
+        lineupFormation = result.Formation;
+        ChangeFormation();
     }
 
     private void ChangeFormation()
@@ -740,9 +760,7 @@
             await Squads.SaveLineup(lineupFormation, lineup);
             sent = true;
             var result = await Squads.GetLineup();
-            lineup = result.Starters.ToArray();
-            lineupFormation = result.Formation;
-            ChangeFormation();
+            ApplyLineup(result, squadStatus);
             lineupSaveMessage = TextKey.LineupSaved;
         }
         catch (Exception ex)

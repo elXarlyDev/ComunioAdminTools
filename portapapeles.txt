@@ -1,1 +1,294 @@
-No es pot interpretar el format o l'import de la notícia 3995750251: Pena disciplinaria: 100.000 € han sido restados a PUTA REAL DE MADRID//VCF O MORT por el administrador de la comunidad (Confederació de Porcs Senglars ). Razón: Punts últims
+{
+    "playerId": 1074,
+    "name": "Yuri Berchiche",
+    "price": 4300000,
+    "totalPoints": "77",
+    "lastPoints": 9,
+    "status": "ACTIVE",
+    "statusInfo": "",
+    "blogTag": "yuri-berchiche",
+    "type": "defender",
+    "club": {
+        "id": 1,
+        "name": "Athletic",
+        "abbreviation": "",
+        "_links": {
+            "self": {
+                "href": "https://api.comunio.es/clubs/1"
+            },
+            "logo": {
+                "href": "https://api.comunio.es/clubs/1/logo"
+            }
+        }
+    },
+    "general": {
+        "playedGames": 14,
+        "ratedGames": 14,
+        "totalGoals": 1,
+        "totalPenalties": 0,
+        "manOfTheMatchAmount": 0
+    },
+    "average": {
+        "grade": "6,9",
+        "points": "5,5",
+        "lastXMatchdays": {
+            "matchesAmount": 5,
+            "grade": "7,1",
+            "points": "5,6"
+        }
+    },
+    "extendedInfo": {
+        "dob": "1990-02-10T00:00:00+01:00",
+        "nationality": "Spain",
+        "countryCode": "",
+        "height": 181,
+        "weight": 79,
+        "preferredFoot": null,
+        "jerseyNumber": 0
+    },
+    "cards": {
+        "yellow": 4,
+        "yellowRed": 0,
+        "red": 1
+    },
+    "historical": {
+        "points": [
+            {
+                "season": "09/10",
+                "points": "2",
+                "eventId": 3878
+            },
+            {
+                "season": "10/11",
+                "points": "-",
+                "eventId": false
+            },
+            {
+                "season": "11/12",
+                "points": "-",
+                "eventId": false
+            },
+            {
+                "season": "12/13",
+                "points": "-",
+                "eventId": false
+            },
+            {
+                "season": "13/14",
+                "points": "-",
+                "eventId": false
+            },
+            {
+                "season": "14/15",
+                "points": "48",
+                "eventId": 471732
+            },
+            {
+                "season": "15/16",
+                "points": "70",
+                "eventId": 687859
+            },
+            {
+                "season": "16/17",
+                "points": "189",
+                "eventId": 788917
+            },
+            {
+                "season": "17/18",
+                "points": "-",
+                "eventId": false
+            },
+            {
+                "season": "18/19",
+                "points": "170",
+                "eventId": 899953
+            },
+            {
+                "season": "19/20",
+                "points": "173",
+                "eventId": 923561
+            },
+            {
+                "season": "20/21",
+                "points": "106",
+                "eventId": 939519
+            },
+            {
+                "season": "21/22",
+                "points": "78",
+                "eventId": 951313
+            },
+            {
+                "season": "22/23",
+                "points": "137",
+                "eventId": 961836
+            },
+            {
+                "season": "23/24",
+                "points": "153",
+                "eventId": 975270
+            },
+            {
+                "season": "24/25",
+                "points": "141",
+                "eventId": 988474
+            },
+            {
+                "season": "25/26",
+                "points": "170",
+                "eventId": 998265
+            }
+        ]
+    },
+    "communityId": 5241949,
+    "userId": 21150949,
+    "owner": {
+        "id": 21150949,
+        "name": "Asustar a la pepera"
+    },
+    "buyoutClauseInfo": {
+        "dateOfAvailability": null,
+        "paid": false,
+        "blockDays": 0,
+        "paidBy": 0,
+        "price": 0
+    },
+    "nextMatches": [
+        {
+            "matchdayNr": 17,
+            "homeClub": {
+                "id": 1,
+                "name": "Athletic",
+                "abbreviation": "ath",
+                "_links": {
+                    "self": {
+                        "href": "https://api.comunio.es/clubs/1"
+                    },
+                    "logo": {
+                        "href": "https://api.comunio.es/clubs/1/logo"
+                    }
+                }
+            },
+            "guestClub": {
+                "id": 4,
+                "name": "Betis",
+                "abbreviation": "bet",
+                "_links": {
+                    "self": {
+                        "href": "https://api.comunio.es/clubs/4"
+                    },
+                    "logo": {
+                        "href": "https://api.comunio.es/clubs/4/logo"
+                    }
+                }
+            },
+            "kickoff": "2026-12-21T21:00:00+01:00",
+            "odds": null
+        },
+        {
+            "matchdayNr": 18,
+            "homeClub": {
+                "id": 14,
+                "name": "Racing",
+                "abbreviation": "rac",
+                "_links": {
+                    "self": {
+                        "href": "https://api.comunio.es/clubs/14"
+                    },
+                    "logo": {
+                        "href": "https://api.comunio.es/clubs/14/logo"
+                    }
+                }
+            },
+            "guestClub": {
+                "id": 1,
+                "name": "Athletic",
+                "abbreviation": "ath",
+                "_links": {
+                    "self": {
+                        "href": "https://api.comunio.es/clubs/1"
+                    },
+                    "logo": {
+                        "href": "https://api.comunio.es/clubs/1/logo"
+                    }
+                }
+            },
+            "kickoff": "2027-01-03T18:30:00+01:00",
+            "odds": null
+        },
+        {
+            "matchdayNr": 19,
+            "homeClub": {
+                "id": 1,
+                "name": "Athletic",
+                "abbreviation": "ath",
+                "_links": {
+                    "self": {
+                        "href": "https://api.comunio.es/clubs/1"
+                    },
+                    "logo": {
+                        "href": "https://api.comunio.es/clubs/1/logo"
+                    }
+                }
+            },
+            "guestClub": {
+                "id": 19,
+                "name": "Villarreal",
+                "abbreviation": "vil",
+                "_links": {
+                    "self": {
+                        "href": "https://api.comunio.es/clubs/19"
+                    },
+                    "logo": {
+                        "href": "https://api.comunio.es/clubs/19/logo"
+                    }
+                }
+            },
+            "kickoff": "2027-01-10T18:30:00+01:00",
+            "odds": null
+        }
+    ],
+    "watched": false,
+    "externalLinks": {
+        "blog": {
+            "name": "ComunioMagazine",
+            "text": "Additional information on the player Yuri Berchiche from ComunioMagazine",
+            "url": "https://magazine.comunio.es/tag/yuri-berchiche"
+        },
+        "comstats": {
+            "name": "Comstats",
+            "text": "Additional information on the player Yuri Berchiche from Comstats",
+            "url": "https://stats.comunio.es/profil.php?id=1074"
+        }
+    },
+    "season": "26/27",
+    "trend": 0,
+    "inLineup": "true",
+    "purchaseInfo": {
+        "date": "1970-01-01T00:00:00+00:00",
+        "price": 0
+    },
+    "_links": {
+        "photo": {
+            "href": "https://api.comunio.es/players/1074/photo"
+        },
+        "quoteHistory": {
+            "href": "https://api.comunio.es/players/1074/quote-history"
+        },
+        "matchStatistics": {
+            "href": "https://api.comunio.es/players/1074/match-statistics-history"
+        },
+        "statusReportUrl": {
+            "href": "https://api.comunio.es/communities/5241949/users/21150949/report/tradable/status"
+        },
+        "addTradableToWatchlist": {
+            "href": "https://api.comunio.es/communities/5241949/users/21150949/watchlist/players/1074"
+        },
+        "removeTradableFromWatchlist": {
+            "href": "https://api.comunio.es/communities/5241949/users/21150949/watchlist/players/1074"
+        },
+        "self": {
+            "href": "https://api.comunio.es/communities/5241949/users/21150949/players/1074"
+        }
+    }
+}
