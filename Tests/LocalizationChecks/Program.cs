@@ -38,6 +38,7 @@ serviceCollection.AddSingleton<IJSRuntime, TestJsRuntime>();
 serviceCollection.AddComunioCore();
 serviceCollection.AddSingleton<NavigationManager, TestNavigationManager>();
 var api = new TestApi();
+serviceCollection.AddHttpClient("FutbolFantasy").ConfigurePrimaryHttpMessageHandler(() => api);
 serviceCollection.AddHttpClient("ComunioAuth").ConfigurePrimaryHttpMessageHandler(() => api);
 serviceCollection.AddHttpClient("Comunio").ConfigurePrimaryHttpMessageHandler(() => api);
 using var services = serviceCollection.BuildServiceProvider();
@@ -367,6 +368,9 @@ await using (var renderer = new HtmlRenderer(services, services.GetRequiredServi
     var startersHtml = ListHtml(html, "starters-list");
     var substitutesHtml = ListHtml(html, "substitutes-list");
     var statusGrid = startersHtml + substitutesHtml;
+
+    Check(startersHtml.Contains(">85%</strong>") && !html.Contains("type=\"file\""),
+        "Opening the lineup automatically displays the starter prediction.");
 
     Check(statusGrid.Length > 0 && !statusGrid.Contains("<table") && !statusGrid.Contains("<th"),
         "Squad status uses cards without table columns.");
@@ -765,6 +769,26 @@ await using (var renderer = new HtmlRenderer(services, services.GetRequiredServi
         Check(html.Contains("Test status information") == (status != PlayerStatus.Active),
             "Active alone suppresses statusInfo; other status icons preserve it.");
     }
+
+    foreach (var (value, color) in new (int?, string)[]
+        { (null, "unknown"), (0, "low"), (30, "low"), (31, "medium"), (69, "medium"), (70, "high"), (100, "high") })
+    {
+        var predictions = new Dictionary<string, PlayerPrediction> { ["7"] = new(12, value) };
+
+        var parameters = ParameterView.FromDictionary(new Dictionary<string, object?>
+        {
+            [nameof(SquadPlayerCard.Player)] = new PlayerDetailsModel { Id = "7", Position = PlayerPosition.Keeper, Status = PlayerStatus.Active },
+            [nameof(SquadPlayerCard.Predictions)] = new PredictionReport(17, predictions)
+        });
+
+        var root = await renderer.Dispatcher.InvokeAsync(() => renderer.RenderComponentAsync<SquadPlayerCard>(parameters));
+        var html = await renderer.Dispatcher.InvokeAsync(() => WebUtility.HtmlDecode(root.ToHtmlString()));
+        var index = html.IndexOf($"probability {color}", StringComparison.Ordinal);
+        var label = value.HasValue ? $"{value}%" : "—";
+
+        Check(index > html.IndexOf(">PT<", StringComparison.Ordinal) && index < html.IndexOf("fa-check", StringComparison.Ordinal)
+            && html.Contains($">{label}</strong>"), "Probability follows position and uses the expected color.");
+    }
 }
 
 api.Body = null;
@@ -820,6 +844,14 @@ sealed class TestApi : HttpMessageHandler
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         var path = request.RequestUri!.AbsolutePath;
+
+        if (path == "/ComunioAdminTools/data/probabilidades.json")
+        {
+            return Task.FromResult(Json(HttpStatusCode.OK, $$"""
+                {"matchday":17,"updatedAt":"{{DateTimeOffset.UtcNow:O}}",
+                 "players":[{"id":99,"name":"gerard moreno","club":"Villarreal","probability":85}]}
+                """));
+        }
 
         if (path.EndsWith("/standings"))
         {
@@ -890,7 +922,7 @@ sealed class TestApi : HttpMessageHandler
         {
             var detail = path.Split('/')[^1] switch
             {
-                "1927" => """{"name":"Gerard Moreno","club":{"name":"Villarreal"},"type":"striker","status":"INJURED","statusInfo":"Lesión muscular"}""",
+                "1927" => """{"name":"Gerard Moreno","blogTag":"gerard-moreno","club":{"name":"Villarreal"},"type":"striker","status":"INJURED","statusInfo":"Lesión muscular"}""",
                 "striker-reserve" => """{"name":"Delantero suplente","type":"striker","status":"ACTIVE"}""",
                 "keeper" => """{"name":"Portero","type":"keeper","status":"ACTIVE","statusInfo":"ACTIVE_INFO_MUST_STAY_HIDDEN"}""",
                 "defender" => """{"name":"Defensa","type":"defender","status":"SUSPENDED","statusInfo":"Acumulación de tarjetas"}""",

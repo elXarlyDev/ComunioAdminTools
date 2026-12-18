@@ -7,6 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../ComunioAdminTools.Core/ComunioAdminTools.Core.csproj" />
+    <ProjectReference Include="../../Tools/PredictionGenerator/PredictionGenerator.csproj" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 </Project>

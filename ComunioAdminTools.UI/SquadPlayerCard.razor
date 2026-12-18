@@ -1,9 +1,12 @@
 @using ComunioAdminTools.Core.Models
+@using ComunioAdminTools.Core.Services
+@inherits LocalizedComponentBase
 
 <div class="player-card">
     <div><strong>@Player.Name</strong> <span class="player-club">(@(Player.Club?.Name ?? "—"))</span></div>
     <div class="player-status">
         <span class="position-badge @PositionBadge.CssClass">@PositionBadge.Label</span>
+        <strong class="probability @ProbabilityClass" title="@(Predictions is null ? null : Text.Format(TextKey.PredictionDay, Predictions.Matchday))">@(Probability is int value ? $"{value}%" : "—")</strong>
         <PlayerStatusIcon Status="Player.Status" />
     </div>
     @if (Player.Status != PlayerStatus.Active
@@ -15,6 +18,17 @@
 
 @code {
     [Parameter, EditorRequired] public PlayerDetailsModel Player { get; set; } = default!;
+    [Parameter] public PredictionReport? Predictions { get; set; }
+
+    private int? Probability => Predictions?.Players.GetValueOrDefault(Player.Id)?.Probability;
+
+    private string ProbabilityClass => Probability switch
+    {
+        >= 70 => "high",
+        >= 31 => "medium",
+        >= 0 => "low",
+        _ => "unknown"
+    };
 
     private (string Label, string CssClass) PositionBadge => Player.Position switch
     {

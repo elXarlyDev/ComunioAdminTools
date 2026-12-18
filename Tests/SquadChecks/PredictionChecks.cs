@@ -1,0 +1,134 @@
+using System.Net;
+
+using Microsoft.Extensions.DependencyInjection;
+
+using ComunioAdminTools.Core;
+using ComunioAdminTools.Core.Models;
+using ComunioAdminTools.Core.Services;
+using ComunioAdminTools.PredictionGenerator;
+
+internal static class PredictionChecks
+{
+    public static async Task Run(string? capture)
+    {
+        (string Tag, string Name, int Id, int Probability)[] examples =
+        [
+            ("arnau-ortiz", "arnau ortiz", 11579, 50),
+            ("yuri-berchiche", "yuri berchiche", 735, 90),
+            ("kang-in-lee", "kang-in lee", 6337, 50),
+            ("pape-gueye", "pape gueye", 8413, 70),
+            ("marc-cucurella", "marc cucurella", 5013, 80),
+            ("julen-agirrezabala", "julen agirrezabala", 9213, 95)
+        ];
+
+        var players = examples.Select(e => Player(e.Tag, e.Tag)).ToList();
+        var html = string.Concat(examples.Select(e => Row(e.Id, e.Name, $"{e.Probability}%")));
+
+        if (capture is not null)
+        {
+            var live = await Load(MarketParser.Generate(File.ReadAllText(capture), 400), players);
+            Console.WriteLine($"Capture J{live?.Matchday}: {string.Join(", ", players.Select(p => live?.Players[p.Id]))}");
+        }
+
+        html += Row(1, "Á. B", "0%", "Rayo") + Row(2, "a b", "101%", "Atlético")
+            + Row(3, "a b", null, "Atlético", 2) + Row(4, "a b", "50%", "Atlético", 2)
+            + Row(5, "missing", null) + Row(6, "invalid", "-1%") + Row(7, "", "90%")
+            + Row(8, "undated", "95%").Replace("J17", "");
+
+        players.AddRange([
+            Player("alias", " A-b!", "Rayo Vallecano", 9),
+            Player("price", "ab", "Atletico", 1),
+            Player("ambiguous", "ab", "Atlético", 2),
+            Player("none", "ab", "Betis", 1),
+            Player("wrongPrice", "ab", "Atlético", 3),
+            Player("missing", "missing"), Player("invalid", "invalid"),
+            Player("undated", "undated"),
+            Player("empty", ""), Player("null", null)
+        ]);
+
+        var json = MarketParser.Generate(html);
+        var report = await Load(json, players) ?? throw new Exception("Missing report");
+
+        foreach (var example in examples)
+        {
+            if (report.Matchday != 17 || report.Players[example.Tag] != new PlayerPrediction(example.Id, example.Probability))
+            {
+                throw new Exception(example.Tag);
+            }
+        }
+
+        var results = report.Players;
+
+        if (results["alias"] != new PlayerPrediction(1, 0) || results["price"] != new PlayerPrediction(2, null)
+            || results["undated"] != new PlayerPrediction(8, null)
+            || results["ambiguous"] != new PlayerPrediction(null, null, true)
+            || results["missing"] != new PlayerPrediction(5, null) || results["invalid"] != new PlayerPrediction(6, null)
+            || new[] { "none", "wrongPrice", "empty", "null" }.Any(id => results[id] != new PlayerPrediction(null, null)))
+        {
+            throw new Exception("Incorrect prediction match");
+        }
+
+        foreach (var invalid in new[] { "<html/>", html + Row(9, "other", "50%").Replace("J17", "J18") })
+        {
+            try
+            {
+                MarketParser.Generate(invalid);
+                throw new Exception("Invalid market accepted");
+            }
+            catch (InvalidDataException)
+            {
+                // A failed refresh must not replace the published file.
+            }
+        }
+
+        var stale = System.Text.Json.Nodes.JsonNode.Parse(json)!;
+        stale["updatedAt"] = DateTimeOffset.UtcNow.AddHours(-3);
+
+        if (await Load("", players) != null || await Load("<html/>", players) != null
+            || await Load(stale.ToJsonString(), players) != null || await Load("{}", players) != null)
+        {
+            throw new Exception("Invalid source accepted");
+        }
+    }
+
+    private static PlayerDetailsModel Player(string id, string? tag, string club = "Other", long price = 999)
+        => new() { Id = id, BlogTag = tag, Name = tag?.Split('-').Last() ?? "", Club = new() { Name = club }, Price = price };
+
+    private static string Row(int id, string name, string? probability, string club = "Club", int price = 1)
+        => $"""
+            <tr class="extra elemento_jugador" data-id="{id}" data-nombre="{name}" data-valor="{price}">
+            <td class="player-equipo"><span>{club}</span></td><td class="probabilidad-widget">66%</td>
+            <td class="rival-cell"><span class="rival-context-row"><b class="font-weight-bold">J17</b></span>
+            {(probability is null ? "" : $"<span class='probabilidad-widget'><span>{probability}</span></span>")}</td></tr>
+            """;
+
+    private static async Task<PredictionReport?> Load(string html, List<PlayerDetailsModel> players)
+    {
+        var handler = new MarketHandler(html);
+        var services = new ServiceCollection();
+        services.AddComunioCore();
+        services.AddHttpClient("FutbolFantasy").ConfigurePrimaryHttpMessageHandler(() => handler);
+        using var provider = services.BuildServiceProvider();
+        var service = provider.GetRequiredService<IStartingPredictions>();
+        var reports = await Task.WhenAll(service.Load(players), service.Load(players));
+
+        if (handler.Calls != 1)
+        {
+            throw new Exception("Repeated market download");
+        }
+
+        return reports[0];
+    }
+
+    private sealed class MarketHandler(string html) : HttpMessageHandler
+    {
+        public int Calls { get; private set; }
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Calls++;
+            await Task.Yield();
+            return new(html.Length == 0 ? HttpStatusCode.Forbidden : HttpStatusCode.OK) { Content = new StringContent(html) };
+        }
+    }
+}

@@ -10,6 +10,7 @@
 @inject ICashService Cash
 @inject IPointsService Points
 @inject ISquadService Squads
+@inject IStartingPredictions Predictions
 @inject IMarketService Market
 @inject IJSRuntime JS
 @implements IAsyncDisposable
@@ -59,6 +60,7 @@
     private SquadExcessResult? squadResult;
     private Exception? squadError;
     private IReadOnlyList<PlayerDetailsModel>? squadStatus;
+    private PredictionReport? predictions;
     private PlayerDetailsModel?[] lineup = new PlayerDetailsModel?[11];
     private LineupFormation lineupFormation = LineupFormation.FourFourTwo;
     private Exception? squadStatusError;
@@ -281,7 +283,7 @@
                                 data-lineup-player="@player?.Id" data-player-position="@player?.Position" tabindex="0" @key="slotIndex">
                                 @if (player is not null)
                                 {
-                                    <SquadPlayerCard Player="player" />
+                                    <SquadPlayerCard Player="player" Predictions="predictions" />
                                 }
                                 else
                                 {
@@ -301,7 +303,7 @@
                         {
                             <li class="transfer-row lineup-player" data-lineup-player="@player.Id"
                                 data-lineup-substitute="@player.Id" data-player-position="@player.Position" tabindex="0" @key="player.Id">
-                                <SquadPlayerCard Player="player" />
+                                <SquadPlayerCard Player="player" Predictions="predictions" />
                             </li>
                         }
                     </ul>
@@ -662,11 +664,30 @@
         }
     });
 
-    private Task ShowSquadStatus() => Run(async () =>
+    private async Task ShowSquadStatus()
+    {
+        await Run(LoadSquad);
+
+        if (squadStatus is not { } players)
+        {
+            return;
+        }
+
+        StateHasChanged();
+        var report = await Predictions.Load(players);
+
+        if (ReferenceEquals(squadStatus, players))
+        {
+            predictions = report;
+        }
+    }
+
+    private async Task LoadSquad()
     {
         HideSquadResults();
         ClearLineupSaveFeedback();
         squadStatus = null;
+        predictions = null;
         squadStatusError = null;
         lineup = new PlayerDetailsModel?[11];
 
@@ -683,7 +704,7 @@
         {
             squadStatusError = ex;
         }
-    });
+    }
 
     private void ChangeFormation()
     {

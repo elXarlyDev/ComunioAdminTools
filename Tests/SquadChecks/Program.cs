@@ -19,6 +19,8 @@ static void Check(bool condition, string message)
     }
 }
 
+await PredictionChecks.Run(args.FirstOrDefault());
+
 var api = new SquadApi();
 var services = new ServiceCollection();
 services.AddComunioCore();
