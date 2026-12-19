@@ -102,8 +102,9 @@ La jornada es la indicada por FútbolFantasy. La consulta no modifica el once.
 
 Core descarga `https://elxarlydev.github.io/ComunioAdminTools/data/probabilidades.json`
 sin credenciales y cruza los jugadores localmente por blogTag, equipo y precio.
-Conserva la instantánea 20 minutos, descarta datos de más de dos horas y espera
-un minuto tras un fallo antes de reintentar en otra apertura. Sin datos válidos
+Cada apertura de Alineación consulta el JSON sin comprobar su fecha. El generador
+se encarga de actualizarlo. Si falla la descarga, se mantiene el último informe
+disponible en memoria. Sin datos válidos
 se puede seguir editando y guardando la alineación.
 
 Tras confirmar el permiso de FútbolFantasy para extraer y redistribuir los datos,

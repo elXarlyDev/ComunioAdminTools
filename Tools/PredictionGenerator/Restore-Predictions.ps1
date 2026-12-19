@@ -33,9 +33,6 @@ try {
     [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($destination)) | Out-Null
     [IO.File]::Copy($temporaryFile, $destination, $true)
     Write-Host "Recuperada jornada $($feed.matchday), $count porcentajes, fecha original $($updated.ToString('O'))."
-    if ($updated -lt [DateTimeOffset]::UtcNow.AddHours(-2)) {
-        Write-Host '::warning::Los datos superan dos horas. Los clientes mostrarán guiones hasta la próxima actualización.'
-    }
 }
 catch {
     $status = $_.Exception.Response.StatusCode

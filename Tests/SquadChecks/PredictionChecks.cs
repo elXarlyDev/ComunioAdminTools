@@ -84,10 +84,39 @@ internal static class PredictionChecks
         }
 
         var stale = System.Text.Json.Nodes.JsonNode.Parse(json)!;
-        stale["updatedAt"] = DateTimeOffset.UtcNow.AddHours(-3);
+        stale["updatedAt"] = DateTimeOffset.UtcNow.AddDays(-7);
+        var delayed = await Load(stale.ToJsonString(), players);
+
+        if (delayed?.Players["arnau-ortiz"].Probability != 50)
+        {
+            throw new Exception("Delayed predictions lost");
+        }
+
+        var handler = new MarketHandler(stale.ToJsonString());
+        var services = new ServiceCollection();
+        services.AddComunioCore();
+        services.AddHttpClient("FutbolFantasy").ConfigurePrimaryHttpMessageHandler(() => handler);
+        using var provider = services.BuildServiceProvider();
+        var predictions = provider.GetRequiredService<IStartingPredictions>();
+        await predictions.Load(players);
+        handler.Unavailable = true;
+        var fallback = await predictions.Load(players);
+        handler.Unavailable = false;
+        var arnau = stale["players"]!.AsArray().Single(row => row!["id"]!.GetValue<int>() == 11579)!;
+        arnau["probability"] = 0;
+        handler.Body = stale.ToJsonString();
+        var retry = await predictions.Load(players);
+
+        if (handler.Calls != 3 || fallback?.Players["arnau-ortiz"].Probability != 50
+            || retry?.Players["arnau-ortiz"].Probability != 0)
+        {
+            throw new Exception("Failed refresh lost predictions");
+        }
+
+        stale.AsObject().Remove("updatedAt");
 
         if (await Load("", players) != null || await Load("<html/>", players) != null
-            || await Load(stale.ToJsonString(), players) != null || await Load("{}", players) != null)
+            || await Load(stale.ToJsonString(), players) is null || await Load("{}", players) != null)
         {
             throw new Exception("Invalid source accepted");
         }
@@ -141,14 +170,14 @@ internal static class PredictionChecks
         services.AddHttpClient("FutbolFantasy").ConfigurePrimaryHttpMessageHandler(() => handler);
         using var provider = services.BuildServiceProvider();
         var service = provider.GetRequiredService<IStartingPredictions>();
-        var reports = await Task.WhenAll(service.Load(players), service.Load(players));
+        var report = await service.Load(players);
 
         if (handler.Calls != 1)
         {
             throw new Exception("Repeated market download");
         }
 
-        return reports[0];
+        return report;
     }
 
     private sealed class GatewayHandler : HttpMessageHandler
@@ -175,12 +204,17 @@ internal static class PredictionChecks
     private sealed class MarketHandler(string html) : HttpMessageHandler
     {
         public int Calls { get; private set; }
+        public bool Unavailable { get; set; }
+        public string Body { get; set; } = html;
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Calls++;
             await Task.Yield();
-            return new(html.Length == 0 ? HttpStatusCode.Forbidden : HttpStatusCode.OK) { Content = new StringContent(html) };
+            return new(Unavailable || Body.Length == 0 ? HttpStatusCode.Forbidden : HttpStatusCode.OK)
+            {
+                Content = new StringContent(Body)
+            };
         }
     }
 }

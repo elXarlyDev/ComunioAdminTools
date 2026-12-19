@@ -9,7 +9,7 @@ namespace ComunioAdminTools.Core;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddComunioCore(this IServiceCollection services, Uri? predictionSource = null, TimeSpan? predictionLifetime = null)
+    public static IServiceCollection AddComunioCore(this IServiceCollection services, Uri? predictionSource = null)
     {
         services.AddLogging();
         services.AddHttpClient("FutbolFantasy", client =>
@@ -19,10 +19,7 @@ public static class DependencyInjection
             client.MaxResponseContentBufferSize = 512 * 1024;
         });
 
-        services.AddSingleton<IStartingPredictions>(provider => new StartingPredictions(
-            provider.GetRequiredService<IHttpClientFactory>(),
-            provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<StartingPredictions>>(),
-            predictionLifetime ?? TimeSpan.FromMinutes(20)));
+        services.AddSingleton<IStartingPredictions, StartingPredictions>();
 
         services.AddTelegramNotifications();
         services.TryAddSingleton<AppLocalization>();
